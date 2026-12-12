@@ -6,6 +6,7 @@ type BlogPost = {
   sections: {
     heading?: string;
     paragraphs: string[];
+    reference?: { label: string; href: string };
     figure?: { src: string; alt: string; caption: string; width: number; height: number };
   }[];
   command?: string;
@@ -36,16 +37,17 @@ export const BLOG_POSTS: BlogPost[] = [
         heading: 'Why are there three columns for one order?',
         paragraphs: [
           'For my semester project I made a Kafka-inspired event log in Python. I have three servers called brokers. I named them b1, b2 and b3. Incidentally, all three are running on my MacBook.',
-          'In my notes for the class on distributed event streaming, I used the example of taking attendance. Suppose I’m marked absent and ten minutes later my professor corrects it to present. I would very much appreciate it if the two were recorded in this order.',
-          'I can divide the attendance list into several smaller lists called partitions. If I use my student ID as the key, both entries go to the same partition, where I can read them in the order they were written. In the video I used order-7 instead of my student ID. All five entries went to partition 0.',
-          'As for the three columns, each broker keeps a copy of that list. One of them, called the leader, takes the new entries and sends them to the other two. To see what the cluster is doing, I wrote a status command. The 5/5 under b3 means it has five records on disk and all five are committed, so I can read them.',
+          'Let me explain the first row. The five things I did to order-7 were recorded in a list called a log. I used the order number as the key, so all five went to the same partition, events:0. Each broker keeps its own copy of that partition.',
+          'The broker with the asterisk is the leader. When I send it a record, it writes it down and sends a copy to the others. I also ask the leader when I want to read something. The 5/5 under b3 means it has five records on disk and all five are committed.',
           'You may have noticed that b1 only has three. I killed it right after “shipped”.',
         ],
       },
       {
         heading: '“But what if we also kill broker two?”',
         paragraphs: [
-          'Brokers send heartbeats to the controller. If one goes quiet for 2 seconds, the controller marks it dead and points clients at another replica. In the recording, b2 took over from b1, and I was able to write “delivered”. Then I killed b2 as well and tried returning the order.',
+          'As the person who typed “docker compose kill”, I knew that b1 was dead. Come to think of it, how would the controller know that I had killed it?',
+          'All it knew was that it hadn’t received a heartbeat from b1 for two seconds. I could have gotten the same result by delaying the messages. This is the problem with using a timeout to detect a failure. I still have to decide whether to wait another second or have somebody else take over.',
+          'In the video b2 took over, and I was able to write “delivered”. Then I killed b2 as well and tried returning the order.',
           'I had set the number of copies required for a successful write to two. As you can probably tell, I was short by one. I got an error.',
           'So I started b1 and b2 again and tried returning the order once more. This time it worked. I read all five events from b3. This is where I said “Okay, cool.”',
           'Now let me kill b3.',
@@ -62,11 +64,38 @@ export const BLOG_POSTS: BlogPost[] = [
         paragraphs: [
           'Actually, they were right next to the asterisk. Look at b2. It still says 5/5.',
           'In my progress report I wrote, “Failover just picks the first live replica, even if it’s behind, and a broker that restarts doesn’t fetch the records it missed while it was down.” b1 was first on the list. I had two brokers to choose from and I managed to pick the wrong one.',
-          'In our class on replication we learned about read-after-write consistency. If I successfully write “returned” and immediately ask what happened to my order, I should be able to read “returned”. We also did a calculation for read and write quorums. If I write to two out of three computers and read from two, at least one computer has to be in both groups.',
-          'I wrote to b2 and b3. Which two did I read from? I only read from b1.',
-          'Since I always read from the leader, I changed the way the controller elects one. It now keeps track of which replicas are in sync. A broker that missed a write has to catch up before it can become the leader again. So in the second picture, b2 would take over and send the two missing records to b1.',
-          'What if I kill b2 before it has a chance to send the two records? I get “no in-sync replica is alive”. I’m quite satisfied with this error. I’ve already returned the order once and I don’t intend to return it again.',
+          'In our class on time and communication we learned about the happens-before relation. I received the reply for “returned”, killed b3 and then asked for the records again. I know which came first because I waited for the reply before typing the next command. I could have taken the clocks out of both pictures.',
+          'So the write had finished before the new read even started. If I had read-after-write consistency, I’d have seen “returned”. Instead I got a stale read. The last two records were still there on b2.',
         ],
+      },
+      {
+        heading: 'Two out of three',
+        paragraphs: [
+          'In our class on replication, we did a calculation for read and write quorums. Out of three brokers, choose any two to write to. Now try choosing two to read from without picking either of the ones you just chose.',
+          'You can’t. We wrote this as W + R > N. Here W and R are the numbers of replicas involved in a write and a read, and N is the total number of replicas. The overlap gives you a chance to find the latest write. You still need a rule for deciding which version to use.',
+          'I had written “returned” to b2 and b3. How many brokers did I read from? One. So I got 2 + 1 = 3. I was short by one again.',
+          'I could have asked two brokers every time I wanted to read something. I wanted to keep asking just the leader. So I had to be a little more particular about who could become one.',
+        ],
+      },
+      {
+        heading: 'Would b1 have won a Raft election?',
+        paragraphs: [
+          'In Scheffler’s class on consensus, we went over Raft. The servers have to agree on what goes in each position in the log, even if the leader changes halfway through. For instance, once they’ve committed “returned” at position 4, the next leader can’t give position 4 to another order. (I started counting from 0.)',
+          'Suppose my three brokers were running Raft. Assume b1 has the first three entries of b2’s five-entry log. To become the leader, b1 needs a majority, or two votes. It can vote for itself. With b3 down, there’s only one broker left to ask.',
+          'Would b2 vote for b1? Each election in Raft starts a new numbered term. A voter first compares the terms in which the two logs’ last entries were written. If those terms are the same, it compares the positions of the last entries. In our case b1 is missing the end of b2’s log. Either its last entry is from an earlier term, or it’s from the same term and ends two entries earlier. b2 turns it down.',
+          'So the very broker I neglected to ask in my program is the one whose vote b1 would have needed.',
+          'The guarantee is called leader completeness. Once an entry is committed under Raft’s rules, every leader elected in a later term has that entry. In my week 8 program, I called the process of choosing a leader an election as well. Actually, if you look at the code, nobody votes.',
+        ],
+        reference: { label: 'Raft paper, sections 5.2 and 5.4', href: 'https://raft.github.io/raft.pdf' },
+      },
+      {
+        heading: 'Who gets the asterisk now?',
+        paragraphs: [
+          'I kept my one controller and changed the list it chooses from. For each partition it now tracks which replicas are in sync. If b1 misses a write, it has to catch up before it gets back on the list. Given the two copies in the second picture, the controller would now pick b2. If b2 also went down before b1 caught up, I’d get “no in-sync replica is alive”.',
+          'There’s one more thing. Suppose b3 was just slow and a message it sent as leader finally arrives. Each time the controller picks a new leader it increases a number called the leader epoch. The other brokers check the sender and the epoch before accepting a replication request. A message from b3’s previous turn gets rejected, even if b3 has since become the leader again.',
+          'As for the controller itself, I’ve conveniently assumed it keeps running. It remembers the list and the epochs in memory. Restart it and it forgets both. I made three copies of the order and exactly one copy of the information I use to decide which of the three to believe.',
+        ],
+        reference: { label: 'How my controller chooses a leader', href: 'https://github.com/Marstronix218/kafka-in-python/blob/8ccbf8ad221bb657234f3bde96d6773f37937426/eventlog/controller.py#L96-L133' },
       },
       {
         heading: 'Try it yourself',

@@ -53,10 +53,11 @@ export default async function BlogPostPage({ params }: BlogPageProps) {
           <p className="blog-summary">{post.summary}</p>
         </header>
 
-        {post.sections.map(({ heading, paragraphs, figure }) => (
+        {post.sections.map(({ heading, paragraphs, figure, reference }) => (
           <section className="blog-post-section" key={heading ?? paragraphs[0]}>
             {heading && <h2>{heading}</h2>}
             {paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+            {reference && <a className="text-link" href={reference.href}>{reference.label}</a>}
             {figure && (
               <figure>
                 <Image src={figure.src} alt={figure.alt} width={figure.width} height={figure.height} unoptimized />
