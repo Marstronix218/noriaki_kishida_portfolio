@@ -67,7 +67,7 @@ export const BLOG_POSTS: BlogPost[] = [
         heading: 'Would b1 have won a Raft election?',
         paragraphs: [
           'I’ve been calling the process of choosing a leader an election, although in my program nobody votes.',
-          'In Scheffler’s class on consensus we learned about Raft. In my case, what the three brokers would have to agree on is what goes in each position in the log. For example, once they’ve committed “returned” at position 4, the next leader can’t use the same position for somebody else’s order. (I started counting from 0.)',
+          'In the class on consensus we learned about Raft. In my case, what the three brokers would have to agree on is what goes in each position in the log. For example, once they’ve committed “returned” at position 4, the next leader can’t use the same position for somebody else’s order. (I started counting from 0.)',
           'So, supposing we held a Raft election, who would vote for b1? First of all, b1 can vote for itself. As for b3, I killed it. Since b1 needs a majority, whether it gets elected or not depends entirely on b2.',
           'In Raft, each election starts a new numbered term. Before voting, b2 compares the term of the last entry in b1’s log with that of its own last entry. If the terms are the same, it compares how far the two logs go. Suppose b1 has the first 3 entries of b2’s log. Then b1’s last entry is either from an earlier term or from the same term but 2 entries behind. In either case, b2 won’t vote for b1.',
           'I find it quite interesting that the one broker I didn’t bother asking about my order was the very one whose permission b1 would have needed to become the leader.',
