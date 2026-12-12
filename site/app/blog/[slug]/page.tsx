@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { BLOG_POSTS } from '../posts';
+import PublicationDate from '../publication-date';
 
 type BlogPageProps = { params: Promise<{ slug: string }> };
 
@@ -22,7 +23,14 @@ export async function generateMetadata({ params }: BlogPageProps): Promise<Metad
     title,
     description: post.summary,
     alternates: { canonical: url },
-    openGraph: { type: 'article', title, description: post.summary, url, siteName: 'Noriaki Kishida' },
+    openGraph: {
+      type: 'article',
+      title,
+      description: post.summary,
+      url,
+      siteName: 'Noriaki Kishida',
+      publishedTime: post.publishedOn,
+    },
     twitter: { card: 'summary', title, description: post.summary },
   };
 }
@@ -39,6 +47,7 @@ export default async function BlogPostPage({ params }: BlogPageProps) {
         <header>
           <Link className="text-link blog-back" href="/blog">Back to personal blog</Link>
           <h1>{post.title}</h1>
+          <PublicationDate date={post.publishedOn} />
           <p className="blog-summary">{post.summary}</p>
         </header>
 

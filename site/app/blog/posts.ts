@@ -4,6 +4,7 @@ import BrokerRestart from './broker-restart';
 type BlogPost = {
   slug: string;
   title: string;
+  publishedOn: string; // YYYY-MM-DD
   summary: string;
   sections: { heading: string; paragraphs: string[]; figure?: ComponentType }[];
   command?: string;
@@ -14,6 +15,7 @@ export const BLOG_POSTS: BlogPost[] = [
   {
     slug: 'kafka-in-python',
     title: 'I restarted the wrong two brokers',
+    publishedOn: '2026-12-12',
     summary: 'For my Distributed Systems class, I made a distributed event log in Python based on Kafka. One of my tests passes if I start two of the three brokers and still can’t read a single record.',
     sections: [
       {
@@ -66,6 +68,7 @@ export const BLOG_POSTS: BlogPost[] = [
   {
     slug: 'how-knov-checks-for-missed-revenue',
     title: 'How knov checks for missed revenue',
+    publishedOn: '2026-09-06',
     summary: 'How a local-first app uses contracts, messages, and work records to decide when to flag a billing problem.',
     sections: [
       {

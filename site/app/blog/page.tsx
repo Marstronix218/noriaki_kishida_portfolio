@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { BLOG_POSTS } from './posts';
+import PublicationDate from './publication-date';
 
 const title = 'Personal blog | Noriaki Kishida';
 const description = 'Notes on building software and what I learn along the way.';
@@ -14,6 +15,8 @@ export const metadata: Metadata = {
 };
 
 export default function BlogPage() {
+  const posts = BLOG_POSTS.toSorted((a, b) => b.publishedOn.localeCompare(a.publishedOn));
+
   return (
     <section className="blog-index wrap section" aria-labelledby="blog-title">
       <header className="blog-intro">
@@ -21,10 +24,13 @@ export default function BlogPage() {
         <p>{description}</p>
       </header>
       <ul className="blog-list" role="list">
-        {BLOG_POSTS.map((post) => (
+        {posts.map((post) => (
           <li key={post.slug}>
             <Link className="blog-entry" href={`/blog/${post.slug}`}>
-              <h2>{post.title}</h2>
+              <div>
+                <h2>{post.title}</h2>
+                <PublicationDate date={post.publishedOn} />
+              </div>
               <p>{post.summary}</p>
             </Link>
           </li>
