@@ -360,12 +360,19 @@ h3 { margin: 8px 0 0; font-size: 28px; letter-spacing: -.8px; font-weight: 500; 
   .site-header nav { width: 100%; justify-content: space-between; }
 }
 
+.blog-post figure { margin: 24px 0 0; }
+.blog-post figure img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 6px; }
+.blog-post figcaption { margin-top: 10px; color: var(--muted); font-size: .9rem; line-height: 1.5; }
+.blog-post h2 { line-height: 1.25; text-wrap: balance; }
 .blog-command {
-  padding: 16px;
   margin: -12px 0 24px;
   background: var(--panel);
-  color: var(--lime);
-  font: 14px/1.6 var(--font-geist-mono), monospace;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
+  border: 1px solid var(--line);
+  border-radius: 6px;
 }
+.command-bar { display: flex; gap: 12px; align-items: center; padding-left: 16px; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 13px; }
+.command-bar [role="status"] { margin-left: auto; color: var(--lime); }
+.command-bar button { display: grid; place-items: center; min-width: 44px; height: 44px; border: 0; background: transparent; color: var(--paper); cursor: pointer; }
+.command-bar button:hover { color: var(--lime); }
+.blog-command pre { padding: 16px; margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.blog-command code { color: var(--lime); font: 14px/1.7 var(--font-geist-mono), monospace; }

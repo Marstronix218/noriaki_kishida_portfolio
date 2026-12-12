@@ -1,5 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import Image from 'next/image';
+import CopyCommand from '../copy-command';
 import { notFound } from 'next/navigation';
 import { BLOG_POSTS } from '../posts';
 import PublicationDate from '../publication-date';
@@ -51,15 +53,20 @@ export default async function BlogPostPage({ params }: BlogPageProps) {
           <p className="blog-summary">{post.summary}</p>
         </header>
 
-        {post.sections.map(({ heading, paragraphs, figure: Figure }) => (
-          <section className="blog-post-section" key={heading}>
-            <h2>{heading}</h2>
+        {post.sections.map(({ heading, paragraphs, figure }) => (
+          <section className="blog-post-section" key={heading ?? paragraphs[0]}>
+            {heading && <h2>{heading}</h2>}
             {paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
-            {Figure && <Figure />}
+            {figure && (
+              <figure>
+                <Image src={figure.src} alt={figure.alt} width={figure.width} height={figure.height} unoptimized />
+                <figcaption>{figure.caption}</figcaption>
+              </figure>
+            )}
           </section>
         ))}
 
-        {post.command && <pre className="blog-command"><code>{post.command}</code></pre>}
+        {post.command && <CopyCommand command={post.command} />}
 
         {post.related && (
           <footer>
