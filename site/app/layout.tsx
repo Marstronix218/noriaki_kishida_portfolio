@@ -1,5 +1,7 @@
 import type { Metadata } from 'next';
 import { Geist, Geist_Mono } from 'next/font/google';
+import Link from 'next/link';
+import { PROFILE } from './content';
 import './globals.css';
 
 const geistSans = Geist({
@@ -44,9 +46,28 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
+        className={`${geistSans.variable} ${geistMono.variable} antialiased site-shell`}
       >
-        {children}
+        <a className="skip-link" href="#main">Skip to content</a>
+        <header className="site-header wrap">
+          <Link className="wordmark" href="/" aria-label="Noriaki Kishida, home">N<span>/</span>K</Link>
+          <nav aria-label="Main navigation">
+            <Link href="/#work">Work</Link>
+            <Link href="/#about">About</Link>
+            <Link href="/#experience">Experience</Link>
+            <Link href="/#recognition">Recognition</Link>
+            <Link href="/blog">Blog</Link>
+          </nav>
+          <a className="header-contact" href={PROFILE.booking} target="_blank" rel="noopener noreferrer">
+            Book a 30-min call <span aria-hidden="true">↗</span>
+          </a>
+        </header>
+        <main id="main" tabIndex={-1}>{children}</main>
+        <footer className="site-footer wrap">
+          <Link className="wordmark" href="/" aria-label="Noriaki Kishida, home">N<span>/</span>K</Link>
+          <span>© 2026 NORIAKI KISHIDA</span>
+          <a href="#">BACK TO TOP <span aria-hidden="true">↑</span></a>
+        </footer>
       </body>
     </html>
   );
