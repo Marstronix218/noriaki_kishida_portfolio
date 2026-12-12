@@ -63,7 +63,7 @@ export const BLOG_POSTS: BlogPost[] = [
       },
     ],
     command: 'python3 -m unittest discover -s tests -k test_partition_stays_offline -v',
-    related: { label: 'Code, tests and demo video on GitHub', href: 'https://github.com/Marstronix218/kafka-in-python' },
+    related: { label: 'GitHub repo', href: 'https://github.com/Marstronix218/kafka-in-python' },
   },
   {
     slug: 'how-knov-checks-for-missed-revenue',
