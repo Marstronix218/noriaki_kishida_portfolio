@@ -15,7 +15,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://noriaki-kishida.vercel.app'),
+  metadataBase: new URL('https://noriakikishida.com'),
   alternates: { canonical: '/' },
   title: 'Noriaki Kishida | Software Engineer | AI Agents & Product Engineering',
   description: 'Software engineer and Minerva University CS & AI student building AI agents, secure infrastructure, automation tools, and end-to-end products. Selected work, experience, and recognition.',

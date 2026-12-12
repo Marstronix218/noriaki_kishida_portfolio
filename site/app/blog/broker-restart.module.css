@@ -1,0 +1,35 @@
+.figure {
+  margin: 24px 0 0;
+  padding: clamp(14px, 4vw, 24px);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.figure figcaption { margin-bottom: 16px; font-weight: 550; }
+.row, .records, .outcome { display: flex; align-items: center; gap: 12px; }
+.row { margin-block: 8px; font: 14px var(--font-geist-mono), monospace; }
+.figure button { min-height: 44px; cursor: pointer; padding: 0; border: 0; background: transparent; font: inherit; }
+.row button { width: 84px; border-radius: 4px; background: var(--lime); color: var(--ink); }
+.row button:disabled { cursor: default; background: transparent; color: var(--lime); }
+.row button:enabled:hover { background: var(--paper); }
+.records { flex: 1; gap: 5px; }
+.records span {
+  text-align: center;
+  flex: 1;
+  line-height: 36px;
+  border-radius: 3px;
+  background: var(--line);
+}
+.records [data-online="true"] { color: var(--ink); background: var(--lime); }
+.records [data-missing="true"] { background: transparent; border: 1px dashed #61695e; color: var(--muted); }
+.outcome {
+  justify-content: space-between;
+  align-items: baseline;
+  border-top: 1px solid var(--line);
+  margin-top: 16px;
+  padding-top: 8px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.outcome button { color: var(--paper); text-decoration: underline; text-underline-offset: 3px; }

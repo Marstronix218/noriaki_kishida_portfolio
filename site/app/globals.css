@@ -291,6 +291,7 @@ h3 { margin: 8px 0 0; font-size: 28px; letter-spacing: -.8px; font-weight: 500; 
   .case-project { font-size: 23px; letter-spacing: -1.4px; margin-bottom: 13px; }
 }
 
+.blog-index, .blog-post { font-family: var(--font-geist-sans), Arial, sans-serif; }
 .blog-intro { margin-bottom: 40px; }
 .blog-intro h1 {
   font-size: clamp(3rem, 7.3vw, 6rem);
@@ -354,4 +355,14 @@ h3 { margin: 8px 0 0; font-size: 28px; letter-spacing: -.8px; font-weight: 500; 
 
 @media (max-width: 340px) {
   .site-header nav { width: 100%; justify-content: space-between; }
+}
+
+.blog-command {
+  padding: 16px;
+  margin: -12px 0 24px;
+  background: var(--panel);
+  color: var(--lime);
+  font: 14px/1.6 var(--font-geist-mono), monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }

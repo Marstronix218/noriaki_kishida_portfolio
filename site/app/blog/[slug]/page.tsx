@@ -42,12 +42,15 @@ export default async function BlogPostPage({ params }: BlogPageProps) {
           <p className="blog-summary">{post.summary}</p>
         </header>
 
-        {post.sections.map(({ heading, paragraphs }) => (
+        {post.sections.map(({ heading, paragraphs, figure: Figure }) => (
           <section className="blog-post-section" key={heading}>
             <h2>{heading}</h2>
             {paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+            {Figure && <Figure />}
           </section>
         ))}
+
+        {post.command && <pre className="blog-command"><code>{post.command}</code></pre>}
 
         {post.related && (
           <footer>
